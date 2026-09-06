@@ -447,6 +447,34 @@ int main(void){
     message_queue_id_i2c_mpu2 = osMessageQueueNew(10, sizeof(uint32_t), &Message_Queue_I2C_MPU2_attr);
     message_queue_id_spi_flash = osMessageQueueNew(10, sizeof(uint32_t), &Message_Queue_SPI_Flash_attr);
 
+    //configurar i2c, uart e spi
+void HAL_I2C_MasterTxCpltCallback(I2C_HandleTypeDef *hi2c) {
+    if (hi2c->Instance == I2C1) {
+        I2C_BMP1_ISR();
+    } else if (hi2c->Instance == I2C2) {
+        I2C_BMP2_ISR();
+    } else if (hi2c->Instance == I2C3) {
+        I2C_MPU1_ISR();
+    } else if (hi2c->Instance == I2C4) {
+        I2C_MPU2_ISR();
+    }
+}
+void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size){
+    if(huart -> Instance == USART1){
+        UART_LORA_ISR();
+    }
+}
+void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size){
+    if(huart -> Instance == USART2){
+        UART_GPS_ISR();
+    }
+}
+void HAL_SPI_TxCpltCallback (SPI_HandleTypeDef * hspi){
+    if(hspi -> Instance == SPI1){
+        SPI_Flash_ISR();
+    }
+}
+
     osKernelStart();
     for(;;);
 }
